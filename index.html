@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="so">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b6e75">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Kaaliye">
+<title>Kaaliye: salaad, tusbax iyo warar</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+:root{--bg:#eef3f4;--card:#fff;--ink:#10262e;--mute:#54707a;--line:#d3e0e3;--acc:#0b6e75;--on:#fff;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0c1d26;--card:#132a35;--ink:#e8f1f2;--mute:#95b0b8;--line:#24424f;--acc:#62c7c0;--on:#06222a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0c1d26;--card:#132a35;--ink:#e8f1f2;--mute:#95b0b8;--line:#24424f;--acc:#62c7c0;--on:#06222a;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:28rem;margin:auto;padding:1rem}
+nav{display:flex;gap:.4rem;margin-bottom:1rem}
+button,select,a.n{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:.6rem;padding:.6rem .8rem;cursor:pointer}
+nav button{flex:1}
+button[aria-pressed="true"]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+section[hidden]{display:none}
+.next{text-align:center;padding:1.5rem 0;border-bottom:3px solid var(--acc)}
+.next b{display:block;font-size:3rem;font-variant-numeric:tabular-nums}
+ul{list-style:none;padding:0}
+li{display:flex;justify-content:space-between;padding:.7rem .5rem;border-bottom:1px solid var(--line)}
+li.on{background:var(--card);font-weight:700;color:var(--acc)}
+.w{width:100%}
+small{color:var(--mute);display:block;margin-top:.8rem}
+#tap{display:block;width:15rem;height:15rem;border-radius:50%;margin:1.5rem auto;font-size:4.5rem;border:.6rem double var(--acc);touch-action:manipulation}
+.row{display:flex;gap:.4rem;flex-wrap:wrap;justify-content:center}
+a.n{display:block;text-decoration:none;margin-bottom:.6rem}
+a.n span{display:block;color:var(--mute);font-size:.9rem}
+</style>
+</head>
+<body>
+<main>
+<nav>
+<button data-t="s" aria-pressed="true">Salaad</button>
+<button data-t="t" aria-pressed="false">Tusbax</button>
+<button data-t="w" aria-pressed="false">Warar</button>
+</nav>
+
+<section id="s">
+<select id="city" class="w" aria-label="Magaalada"></select>
+<div class="next"><span id="nm"></span><b id="cd">--:--:--</b></div>
+<ul id="list"></ul>
+<button id="bell" class="w" aria-pressed="false">Shid xasuusinta</button>
+<small id="msg">Xasuusintu waxay dhawaaqdaa oo keliya marka app-kani furan yahay shaashaddana ka muuqdo.</small>
+<small>Wakhtiyada waa xisaab (Muslim World League: Fajar 18°, Cisho 17°). La hubi aadaanka masjidka kuu dhow.</small>
+</section>
+
+<section id="t" hidden>
+<div class="row" id="dh"></div>
+<button id="tap" aria-label="Tiri">0</button>
+<div class="row"><span id="rounds"></span></div>
+<div class="row" style="margin-top:.8rem"><button id="reset">Eber ka bilow</button></div>
+</section>
+
+<section id="w" hidden>
+<a class="n" target="_blank" rel="noopener" href="https://www.bbc.com/somali">BBC News Somali<span>Wararka Soomaalida iyo caalamka</span></a>
+<a class="n" target="_blank" rel="noopener" href="https://www.voasomali.com">VOA Somali<span>Wararka iyo barnaamijyo af Soomaali ah</span></a>
+<a class="n" target="_blank" rel="noopener" href="https://www.bbc.com/news">BBC News<span>Wararka caalamka (Ingiriisi)</span></a>
+<a class="n" target="_blank" rel="noopener" href="https://www.aljazeera.com">Al Jazeera English<span>Wararka caalamka (Ingiriisi)</span></a>
+<small>Riix si aad u akhrido wararkii ugu dambeeyay ee bogga rasmiga ah.</small>
+</section>
+</main>
+<script>
+const $=i=>document.getElementById(i);
+const get=(k,d)=>{try{return localStorage.getItem(k)??d}catch(e){return d}};
+const set=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
+document.querySelectorAll('nav button').forEach(x=>{x.setAttribute('aria-pressed',x===b);$(x.dataset.t).hidden=x!==b})});
+
+const cities={Hargeysa:[9.56,44.065],Burco:[9.52,45.53],Boorama:[9.94,43.18],Berbera:[10.44,45.01],'Laascaanood':[8.48,47.36],'Ceerigaabo':[10.62,47.37],Boosaaso:[11.28,49.18],Garoowe:[8.4,48.48],'Gaalkacyo':[6.77,47.43],Muqdisho:[2.05,45.32],Kismaayo:[-0.36,42.55],Jabuuti:[11.59,43.15],Jigjiga:[9.35,42.8],Nayroobi:[-1.29,36.82],Makka:[21.42,39.83]};
+for(const c in cities)$('city').add(new Option(c,c));
+$('city').value=cities[get('city')]?get('city'):'Hargeysa';
+$('city').onchange=()=>{set('city',$('city').value);tick()};
+
+const R=Math.PI/180,sin=a=>Math.sin(a*R),cos=a=>Math.cos(a*R);
+function times(dayMs){
+const [lat,lng]=cities[$('city').value];
+const d=dayMs/864e5+2440587.5+0.5-2451545-lng/360;
+const g=357.529+.98560028*d,q=280.459+.98564736*d,L=q+1.915*sin(g)+.02*sin(2*g),e=23.439-36e-8*d;
+const ra=Math.atan2(cos(e)*sin(L),cos(L))/R/15,dec=Math.asin(sin(e)*sin(L))/R;
+let eq=((q/15-ra)%24+24)%24;if(eq>12)eq-=24;
+const noon=12+3-lng/15-eq;
+const H=a=>Math.acos((sin(a)-sin(lat)*sin(dec))/(cos(lat)*cos(dec)))/R/15;
+const asr=Math.atan(1/(1+Math.tan(Math.abs(lat-dec)*R)))/R;
+return [['Fajar',noon-H(-18)],['Qorrax soo bax',noon-H(-.833)],['Duhur',noon+1/60],['Casar',noon+H(asr)],['Maqrib',noon+H(-.833)],['Cisho',noon+H(-17)]]
+.map(([n,h])=>[n,dayMs+Math.round(h*60)*6e4]);
+}
+const hm=t=>new Date(t).toISOString().slice(11,16);
+let ac,on=false,target;
+function beep(){
+  if(!ac)return;
+  for(let i=0;i<6;i++){
+    const o=ac.createOscillator(),v=ac.createGain();
+    o.frequency.value=i%2?660:880;v.gain.value=.2;
+    o.connect(v).connect(ac.destination);
+    o.start(ac.currentTime+i*.5);o.stop(ac.currentTime+i*.5+.35);
+  }
+}
+$('bell').onclick=()=>{
+  on=!on;
+  if(on){ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();beep()}
+  $('bell').setAttribute('aria-pressed',on);
+  $('bell').textContent=on?'Xasuusintu way shidan tahay':'Shid xasuusinta';
+};
+function tick(){
+const now=Date.now()+3*36e5,day=Math.floor(now/864e5)*864e5,today=times(day);
+const nx=[...today,...times(day+864e5)].find(([n,t])=>t>now&&n!=='Qorrax soo bax');
+if(target&&target.c===$('city').value&&now>=target.t&&now-target.t<12e4){$('msg').textContent='Waa wakhtigii salaadda '+target.n+'.';if(on&&ac)beep()}
+target={n:nx[0],t:nx[1],c:$('city').value};
+$('nm').textContent='Salaadda xigta: '+nx[0]+' '+hm(nx[1]);
+$('cd').textContent=new Date(nx[1]-now).toISOString().slice(11,19);
+$('list').innerHTML=today.map(([n,t])=>`<li class="${t===nx[1]?'on':''}"><span>${n}</span><span>${hm(t)}</span></li>`).join('');
+}
+tick();setInterval(tick,1000);
+
+const dhikr=['Subxaanallaah','Alxamdulillaah','Allaahu akbar','Astaqfirullaah'];
+let cur=0,count=+get('count',0)||0;
+dhikr.forEach((n,i)=>{const b=document.createElement('button');b.textContent=n;b.onclick=()=>{cur=i;count=0;show()};$('dh').append(b)});
+function show(){$('tap').textContent=count%33||(count?33:0);$('rounds').textContent='Wareegyo dhammaystiran: '+Math.floor(count/33)+', wadar: '+count;[...$('dh').children].forEach((b,i)=>b.setAttribute('aria-pressed',i===cur));set('count',count)}
+$('tap').onclick=()=>{count++;if(navigator.vibrate)navigator.vibrate(count%33?20:200);show()};
+$('reset').onclick=()=>{count=0;show()};
+show();
+
+if('serviceWorker' in navigator){
+  navigator.serviceWorker.register('./sw.js').catch(()=>{});
+}
+</script>
+</body>
+</html>
